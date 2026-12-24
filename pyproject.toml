@@ -1,0 +1,129 @@
+[project]
+name = "old-la-photos"
+version = "0.0.0"
+description = "A bot that posts photographs from the Los Angeles Public Library's digital collection"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = [
+    "click",
+    "mastodon.py",
+    "pandas",
+    "requests",
+    "rich",
+]
+
+[project.urls]
+Source = "https://github.com/palewire/old-la-photos"
+Issues = "https://github.com/palewire/old-la-photos/issues"
+
+[tool.uv]
+# This is a bot that runs from a checkout, not a library, so nothing is built or published.
+package = false
+
+[dependency-groups]
+dev = [
+    "deptry",
+    "pre-commit",
+    "ruff",
+    "ty",
+    "types-requests",
+    "zizmor",
+]
+test = [
+    "pytest",
+    "pytest-cov",
+    "pytest-timeout",
+]
+
+[tool.ruff]
+target-version = "py311"
+# pydoclint (DOC) rules are still in preview, so opt in to them by name only.
+preview = true
+
+[tool.ruff.lint]
+explicit-preview-rules = true
+select = [
+    "E", "F", "B", "C4", "DTZ", "G", "LOG", "W", "I", "UP", "N", "ANN", "YTT",
+    "S", "BLE", "FA", "ICN", "PIE", "Q", "RSE", "RET", "SLOT", "SIM", "TID",
+    "PTH", "PT", "TC", "FLY", "PERF", "RUF", "D",
+    "DOC201", "DOC402", "DOC403", "DOC501", "DOC502",
+]
+ignore = [
+    "E501",    # Line length
+    "S101",    # Allow assert
+    "SIM103",  # Allow for True/False returns after a test
+    "SIM108",  # Don't force ternary expressions
+    "SIM117",  # Allow for nested with statements
+    "PERF401", # For for appending to a list
+    "RUF001",  # Allow for curly quotes
+    "RUF005",  # Allow for adding lists
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "D",       # Docstrings
+    "DOC",     # Docstring sections
+    "ANN",     # Annotations
+    "S105",    # Possible hardcoded password
+    "S108",    # Temp directory
+]
+"oldlaphotos/__init__.py" = [
+    "D104",    # The package marker file is intentionally empty
+]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pytest.ini_options]
+addopts = [
+    "--strict-config",
+    "--doctest-modules",
+    "--strict-markers",
+    "--durations=10",
+    "--durations-min=1.0",
+]
+testpaths = ["tests", "scripts", "oldlaphotos"]
+pythonpath = ["."]
+python_files = "test_*.py"
+timeout = 60
+xfail_strict = true
+markers = [
+    "unit: Unit tests",
+    "component: Component tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+]
+
+[tool.coverage.run]
+source = ["oldlaphotos"]
+branch = true
+relative_files = true
+omit = ["*/__pycache__/*"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["oldlaphotos", "scripts"]
+exclude = ["**/__pycache__", ".venv/**"]
+
+[tool.ty.rules]
+invalid-argument-type = "error"
+invalid-explicit-return = "error"
+invalid-assignment = "error"
+missing-attribute = "error"
+possibly-missing-attribute = "error"
+no-matching-overload = "error"
+unsound-return = "error"
+possibly-unresolved-reference = "warn"
+unused-ignore-comment = "error"
+
+[tool.deptry]
+extend_exclude = ["scripts", "tests"]
+
+[tool.deptry.per_rule_ignores]
+# mastodon.py installs as the `mastodon` module.
+DEP002 = ["mastodon.py"]
