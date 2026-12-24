@@ -1,0 +1,9 @@
+rules:
+  # Keep version-tagged Actions references until the template adopts SHA pinning.
+  unpinned-uses:
+    disable: true
+  # The Mastodon workflow commits a timestamp back to main on a schedule, so it
+  # must keep the checkout credentials. It is the only workflow that does.
+  artipacked:
+    ignore:
+      - mastodon.yaml
